@@ -1,0 +1,37 @@
+node_modules/
+
+# Secrets
+.env
+.env.local
+
+# Database
+storage/*.db
+
+# Uploaded files
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Generated reports
+storage/reports/*
+!storage/reports/.gitkeep
+
+# Logs
+npm-debug.log*
+*.log
+
+# IDE
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+.tmp/
+.agents/
+tmp-verify.js
+
+Microsoft
+eng.traineddata
+storage/*.db
+storage/*.db-shm
+storage/*.db-wal

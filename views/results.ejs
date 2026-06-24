@@ -1,0 +1,213 @@
+<%- include("partials/header") %>
+<% const a = upload.analysis; %>
+<section class="compact-head">
+  <div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <span class="eyebrow"><%= upload.kind.toUpperCase() %> ANALYSIS</span>
+        <h1>Analysis Results</h1>
+        <p><strong>File:</strong> <%= upload.original_name %></p>
+        <% if (a.documentType) { %><p><strong>Detected type:</strong> <%= a.documentType %></p><% } %>
+        <p>Review the summary below, explore domain-specific details, then continue in chat or report view.</p>
+      </div>
+      <span class="status status-<%= (a.alertStatus || 'normal').toLowerCase().replace(/\s+/g,'-') %>"><%= a.alertStatus %></span>
+    </div>
+  </div>
+</section>
+
+<section class="container py-4">
+  <div class="summary-card mb-3">
+    <span class="eyebrow dark">EXECUTIVE SUMMARY</span>
+    <p style="margin-bottom: 0;"><%= a.executiveSummary %></p>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <div class="result-card h-100">
+        <h2>Plain-language snapshot</h2>
+        <p><%= a.shortSummary || a.executiveSummary || "A concise summary was not available." %></p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="result-card h-100">
+        <h2>Best next step</h2>
+        <p><%= (a.recommendations && a.recommendations[0]) || "Review the key findings and source text to decide your next action." %></p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="result-card h-100">
+        <h2>Ask about this</h2>
+        <ul class="compact-list">
+          <% (a.suggestedQuestions || []).slice(0, 3).forEach(q => { %><li><%= q %></li><% }) %>
+          <% if (!a.suggestedQuestions?.length) { %><li>What are the key findings?</li><% } %>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="result-card h-100">
+        <h2>Key findings</h2>
+        <ul class="insight-list">
+          <% (a.keyFindings || []).slice(0, 8).forEach(item => { %><li><%= item %></li><% }) %>
+          <% if (!a.keyFindings?.length) { %><li>No key findings identified. Check the source text below.</li><% } %>
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="result-card h-100">
+        <h2>Keywords</h2>
+        <div class="tag-cloud">
+          <% (a.keywords || []).slice(0, 10).forEach(item => { %><span><%= item %></span><% }) %>
+        </div>
+      </div>
+    </div>
+
+    <% const entityGroups = a.entities ? Object.entries(a.entities).filter(([key, values]) => !["people","companies"].includes(key) && values?.length) : []; %>
+    <% if (entityGroups.length) { %>
+      <div class="col-12">
+        <div class="result-card">
+          <h2>People, organizations & dates</h2>
+          <div class="row g-3">
+            <% entityGroups.slice(0, 6).forEach(([key, values]) => { %>
+              <div class="col-md-6 col-lg-4">
+                <div class="detail-block">
+                  <h3><%= key.replace(/([A-Z])/g, " $1").replace(/^./, char => char.toUpperCase()) %></h3>
+                  <ul class="compact-list">
+                    <% values.slice(0, 5).forEach(item => { %><li><%= item %></li><% }) %>
+                  </ul>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (upload.kind === "document" && a.typeAnalysis && Object.keys(a.typeAnalysis).length) { %>
+      <div class="col-12">
+        <div class="result-card">
+          <h2><%= a.documentType || "Document" %> details</h2>
+          <div class="row g-3">
+            <% Object.entries(a.typeAnalysis).filter(entry => {
+              const value = entry[1];
+              return entry[0] !== "dashboardDomain" && (Array.isArray(value) ? value.length : value && !(typeof value === "object" && !Object.keys(value).length));
+            }).slice(0, 8).forEach(entry => { %>
+              <% const label = entry[0].replace(/([A-Z])/g, " $1").replace(/^./, char => char.toUpperCase()); %>
+              <% const value = entry[1]; %>
+              <div class="col-md-6 col-lg-4">
+                <div class="detail-block">
+                  <h3><%= label %></h3>
+                  <% if (Array.isArray(value)) { %>
+                    <ul class="compact-list">
+                      <% value.slice(0, 6).forEach(item => { %><li><%= item %></li><% }) %>
+                    </ul>
+                  <% } else if (typeof value === "object") { %>
+                    <ul class="compact-list">
+                      <% Object.entries(value).filter(row => row[1]?.length || row[1]).slice(0, 6).forEach(row => { %>
+                        <li><strong><%= row[0].replace(/([A-Z])/g, " $1").replace(/^./, char => char.toUpperCase()) %>:</strong> <%= Array.isArray(row[1]) ? row[1].join(", ") : row[1] %></li>
+                      <% }) %>
+                    </ul>
+                  <% } else { %>
+                    <p><%= value %></p>
+                  <% } %>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (upload.kind === "dashboard") { %>
+      <div class="col-12">
+        <div class="result-card">
+          <h2>Detected metrics & KPIs</h2>
+          <div class="row g-2">
+            <% (a.kpis || []).slice(0, 8).forEach(kpi => { %>
+              <div class="col-md-6 col-lg-4"><div class="kpi-card"><small><%= kpi.name %></small><strong><%= kpi.value %></strong><p><%= kpi.explanation %></p></div></div>
+            <% }) %>
+            <% if (!a.kpis?.length) { %><p class="text-secondary mt-2">No metrics detected from OCR. Check the source text below — the dashboard may use an unusual layout.</p><% } %>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (upload.kind === "dashboard" && (a.risks?.length || a.opportunities?.length)) { %>
+      <div class="col-12">
+        <div class="result-card">
+          <h2>Dashboard readout</h2>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <h3>What looks good</h3>
+              <ul class="compact-list">
+                <% (a.opportunities || []).slice(0, 5).forEach(item => { %><li><%= item %></li><% }) %>
+                <% if (!a.opportunities?.length) { %><li>No clear positive signal was extracted.</li><% } %>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <h3>What needs attention</h3>
+              <ul class="compact-list">
+                <% (a.risks || []).slice(0, 5).forEach(item => { %><li><%= item %></li><% }) %>
+                <% if (!a.risks?.length) { %><li>No major risk was extracted.</li><% } %>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <% if ((a.trends || []).length || (a.anomalies || []).length) { %>
+      <div class="col-md-6">
+        <div class="result-card h-100">
+          <h2>Trends</h2>
+          <ul class="compact-list">
+            <% (a.trends || []).slice(0, 6).forEach(item => { %><li><%= item %></li><% }) %>
+            <% if (!a.trends?.length) { %><li>No clear trend detected.</li><% } %>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="result-card h-100">
+          <h2>Anomalies & watch-outs</h2>
+          <ul class="compact-list">
+            <% (a.anomalies || []).slice(0, 6).forEach(item => { %><li><%= item %></li><% }) %>
+            <% if (!a.anomalies?.length) { %><li>No unusual movement was confidently detected.</li><% } %>
+          </ul>
+        </div>
+      </div>
+    <% } %>
+
+    <% [["Risks", a.risks, "risk"], ["Opportunities", a.opportunities, "opportunity"], ["Recommendations", a.recommendations, "recommendation"]].forEach(section => { %>
+      <div class="col-md-6 col-lg-4">
+        <div class="result-card h-100 accent-<%= section[2] %>">
+          <h2><%= section[0] %></h2>
+          <ul class="compact-list">
+            <% (section[1] || []).slice(0, 5).forEach(item => { %><li><%= item %></li><% }) %>
+            <% if (!section[1]?.length) { %><li>None identified.</li><% } %>
+          </ul>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <% if (a.detailedSummary && a.detailedSummary !== a.executiveSummary) { %>
+    <div class="result-card mt-3">
+      <h2>Detailed summary</h2>
+      <p><%= a.detailedSummary %></p>
+    </div>
+  <% } %>
+
+  <div class="result-card mt-3">
+    <details>
+      <summary>View extracted source text</summary>
+      <pre class="source-text"><%= upload.extracted_text %></pre>
+    </details>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <a class="btn btn-primary" href="/chat" style="font-size: 0.95rem;">Ask a question</a>
+    <a class="btn btn-outline-primary" href="/report" style="font-size: 0.95rem;">Build report</a>
+  </div>
+</section>
+<%- include("partials/footer") %>

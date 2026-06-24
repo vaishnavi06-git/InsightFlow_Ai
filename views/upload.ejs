@@ -1,0 +1,50 @@
+<%- include("partials/header") %>
+<section class="compact-head">
+  <div class="container py-5">
+    <span class="eyebrow">
+      <%= kind === "document" ? "READ THE FINE PRINT" : "SEE THE WHOLE PICTURE"%>
+    </span>
+    <h1><%= title %></h1>
+    <p>
+      <%= kind === "document" ? "Extract summaries, entities, findings, risks and opportunities." : "Read dashboard screenshots, identify KPIs and detect unusual movements." %>
+    </p>
+  </div>
+</section>
+
+<section class="upload-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-xl-5 col-lg-6 col-md-8">
+        <form
+          class="upload-card"
+          method="post"
+          enctype="multipart/form-data"
+          data-loading
+        >
+          <div class="upload-icon">
+            <%= kind==="document" ? "DOC" : "KPI" %>
+          </div>
+          <h2>Upload your <%= kind %></h2>
+          <p class="text-secondary">
+            Upload your file and get insights instantly.
+            Max file size: <%=process.env.MAX_FILE_SIZE_MB || 10 %> MB.
+          </p>
+          <input
+            class="form-control"
+            type="file"
+            name="file"
+            accept="<%= accept %>"
+            required
+          />
+          <button class="btn btn-primary w-100" type="submit">
+            <%= kind==="document" ? "Extract insights" : "Extract KPIs" %>
+          </button>
+          <small class="d-block mt-2 text-secondary">
+            <%= kind==="document" ? "PDF, DOCX, TXT" : "PNG, JPG, JPEG" %>
+          </small>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include("partials/footer") %>

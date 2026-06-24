@@ -1,0 +1,91 @@
+<%- include("partials/header") %>
+<section class="compact-head report-page-head">
+  <div class="container py-5">
+    <span class="eyebrow">MANAGEMENT REPORT</span>
+    <h1>Intelligence report</h1>
+    <p>A structured decision brief built from your latest uploaded evidence.</p>
+  </div>
+</section>
+<section class="container report-page">
+  <% if (!report) { %>
+    <div class="empty-state result-card">
+      <h2>Nothing to report yet.</h2>
+      <p>Upload a document, a dashboard screenshot, or both.</p>
+      <a href="/documents" class="btn btn-primary">Start with a document</a>
+    </div>
+  <% } else { %>
+    <% const d = documentUpload?.analysis; const b = dashboardUpload?.analysis; const c = combined?.combined; %>
+    <% const risks = c?.risks || [...(d?.risks || []), ...(b?.risks || [])]; %>
+    <% const opportunities = c?.opportunities || [...(d?.opportunities || []), ...(b?.opportunities || [])]; %>
+    <% const recommendations = c?.recommendations || [...(d?.recommendations || []), ...(b?.recommendations || [])]; %>
+    <% const findings = [...(d?.keyFindings || []), ...(b?.keyFindings || [])]; %>
+    <% const dashboardInsights = [...(b?.trends || []), ...(b?.anomalies || [])]; %>
+    <article class="report-paper professional-report">
+      <header class="report-cover">
+        <div>
+          <span class="report-label">CONFIDENTIAL · INSIGHTFLOW AI</span>
+          <h2>Document & Dashboard<br>Insight Report</h2>
+          <p>Executive decision brief</p>
+        </div>
+        <div class="report-meta">
+          <div><small>Prepared</small><strong><%= new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) %></strong></div>
+          <div><small>Sources</small><strong><%= documentUpload && dashboardUpload ? "2 sources" : "1 source" %></strong></div>
+          <div><small>Risk status</small><strong class="report-status"><%= risks.length ? "Attention" : "Normal" %></strong></div>
+        </div>
+      </header>
+
+      <section class="report-executive">
+        <div class="report-section-number">01</div>
+        <div>
+          <span class="report-kicker">Executive summary</span>
+          <p><%= d?.executiveSummary || b?.executiveSummary || "No executive summary available." %></p>
+        </div>
+      </section>
+
+      <% if ((b?.kpis || []).length) { %>
+        <section class="report-kpi-strip">
+          <% b.kpis.slice(0, 4).forEach(kpi => { %>
+            <div>
+              <small><%= kpi.name %></small>
+              <strong><%= kpi.value %></strong>
+            </div>
+          <% }) %>
+        </section>
+      <% } %>
+
+      <div class="report-content-grid">
+        <% [
+          ["02", "Key findings", findings],
+          ["03", "Dashboard intelligence", dashboardInsights],
+          ["04", "Risks requiring attention", risks],
+          ["05", "Growth opportunities", opportunities],
+          ["06", "Recommended actions", recommendations],
+          ["07", "Cross-source connections", c?.connections || []]
+        ].forEach(section => { %>
+          <section class="report-block">
+            <div class="report-block-title">
+              <span><%= section[0] %></span>
+              <h3><%= section[1] %></h3>
+            </div>
+            <ul>
+              <% section[2].slice(0, 6).forEach(item => { %><li><%= item %></li><% }) %>
+              <% if (!section[2].length) { %><li class="report-muted">No material items identified.</li><% } %>
+            </ul>
+          </section>
+        <% }) %>
+      </div>
+
+      <footer class="report-document-footer">
+        <span>Generated from uploaded evidence</span>
+        <span>InsightFlow AI · Decision Intelligence</span>
+      </footer>
+    </article>
+    <div class="report-actions">
+      <form method="post" action="/report/generate" data-loading>
+        <button class="btn btn-primary" type="submit">Download PDF report</button>
+      </form>
+      <a class="btn btn-outline-dark" href="/chat">Ask about this report</a>
+    </div>
+  <% } %>
+</section>
+<%- include("partials/footer") %>

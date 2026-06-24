@@ -1,0 +1,56 @@
+<%- include("partials/header") %>
+<section class="hero">
+  <div class="container py-5">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-6">
+        <span class="eyebrow">CONTEXT-AWARE ANALYSIS</span>
+        <h1>AI for Documents and Dashboards</h1>
+        <p class="lead">
+Extract insights, detect risks, understand KPIs and generate recommendations from documents and dashboards.
+</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <a href="/documents" class="btn btn-primary">Analyze document</a>
+          <a href="/dashboard" class="btn btn-outline-light">Scan dashboard</a>
+        </div>
+        <div class="explore-link" onclick="document.querySelector('.features-section').classList.remove('hidden'); this.style.display='none'; document.querySelector('.section-heading').scrollIntoView({behavior: 'smooth'})">
+          <span>Explore features</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 2v10M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-panel">
+          <div class="mini-card"><span>01</span><div><b>Extract</b><small>Insights & KPIs</small></div></div>
+          <div class="mini-card"><span>02</span><div><b>Understand</b><small>Risks & trends</small></div></div>
+          <div class="mini-card"><span>03</span><div><b>Act</b><small>Reports</small></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-4 features-section hidden">
+  <div class="section-heading mb-3">
+    <span class="eyebrow dark">FEATURES</span>
+    <h2>Everything you need</h2>
+  </div>
+  <div class="row g-3">
+    <% [
+      ["Document intelligence", "Summaries, findings, entities from PDF, DOCX and TXT", "/documents"],
+      ["Dashboard intelligence", "OCR, KPI extraction and anomaly alerts from screenshots", "/dashboard"],
+      ["Context-aware chat", "Ask questions grounded in your uploaded content", "/chat"],
+      ["Decision reports", "Combine insights into a downloadable PDF report", "/report"]
+    ].forEach((feature, index) => { %>
+      <div class="col-md-6 col-lg-3">
+        <a class="feature-card" href="<%= feature[2] %>">
+          <span class="feature-number">0<%= index + 1 %></span>
+          <h3><%= feature[0] %></h3>
+          <p><%= feature[1] %></p>
+          <b>Open →</b>
+        </a>
+      </div>
+    <% }) %>
+  </div>
+</section>
+<%- include("partials/footer") %>

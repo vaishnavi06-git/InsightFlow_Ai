@@ -1,0 +1,88 @@
+<%- include("partials/header") %>
+  <section class="compact-head">
+    <div class="container py-5">
+      <span class="eyebrow">GROUNDED Q&A</span>
+      <h1>Ask Your Data</h1>
+      <p>Answers use the latest document and dashboard in this browser session. Your conversation is saved until you
+        clear it.</p>
+    </div>
+  </section>
+  <section class="container py-2 chat-page">
+    <div class="chat-shell">
+      <% if (hasContext && contextSummary) { %>
+        <div class="chat-context-bar">
+          <small>Active context</small>
+          <span>
+            <%= contextSummary %>
+          </span>
+        </div>
+        <% } %>
+          <div class="chat-messages">
+            <% if (!chats.length) { %>
+              <div class="empty-state">
+                <h2>
+                  <%= hasContext ? "Your context is ready." : "No context yet." %>
+                </h2>
+                <p>
+                  <%= hasContext ? "Ask a question or choose a suggested prompt below."
+                    : "Upload a document or dashboard before asking questions." %>
+                </p>
+                <% if (hasContext && suggestedQuestions?.length) { %>
+                  <div class="suggestion-list">
+                    <% suggestedQuestions.forEach(q=> { %>
+                      <button type="button" data-question="<%= q %>">
+                        <%= q %>
+                      </button>
+                      <% }) %>
+                  </div>
+                  <% } %>
+              </div>
+              <% } %>
+                <% chats.forEach(chat=> { %>
+                  <div class="message <%= chat.role %>">
+                    <small>
+                      <%= chat.role==="user" ? "You" : "InsightFlow" %>
+                    </small>
+                    <p>
+                      <%= chat.message %>
+                    </p>
+                  </div>
+                  <% }) %>
+          </div>
+          <div class="chat-form">
+            <form method="post" class="chat-input-form" data-loading data-loading-text="Thinking…" autocomplete="off">
+              <input class="form-control" name="question"
+                placeholder="Ask about findings, risks, KPIs, deadlines, skills, or recommendations..." required
+                autocomplete="off" <%=hasContext ? "" : "disabled" %>>
+              <button class="btn btn-primary" type="submit" <%=hasContext ? "" : "disabled" %>>Ask</button>
+            </form>
+            <% if (chats.length) { %>
+              <form method="post" action="/chat/clear" class="chat-clear-form">
+                <button class="btn btn-outline-secondary" type="submit">Clear chat</button>
+              </form>
+              <% } %>
+          </div>
+    </div>
+  </section>
+  <script>
+    const questionInput = document.querySelector('input[name="question"]');
+    const questionForm = document.querySelector(".chat-input-form");
+    document.querySelectorAll("[data-question]").forEach((button) => {
+      button.addEventListener("click", () => {
+        questionInput.value = button.dataset.question;
+        questionInput.focus();
+      });
+    });
+    const messages = document.querySelector(".chat-messages");
+    if (messages) messages.scrollTop = messages.scrollHeight;
+    const clearQuestion = () => {
+      if (questionInput) questionInput.value = "";
+    };
+    window.addEventListener("pageshow", clearQuestion);
+    if (questionForm) {
+      questionForm.addEventListener("submit", () => {
+        if (questionInput) questionInput.blur();
+      });
+    }
+  </script>
+  <%- include("partials/footer") %>
